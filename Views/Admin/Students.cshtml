@@ -1,0 +1,39 @@
+@model IEnumerable<GradeFlow.Models.User>
+@{
+    ViewData["Title"] = "Student List";
+}
+
+<div class="card glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h3>Active Students</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Total Registered: @Model.Count()</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>#@student.Id</td>
+                    <td style="font-weight: 600;">@student.FullName</td>
+                    <td>@student.Username</td>
+                    <td><span class="badge badge-success">Enrolled</span></td>
+                    <td>
+                        <a asp-action="ViewGrades" asp-route-studentId="@student.Id" class="btn btn-primary" style="width: auto; padding: 6px 16px; font-size: 0.875rem; text-decoration: none;">
+                            <i class="fas fa-eye"></i> View Grades
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

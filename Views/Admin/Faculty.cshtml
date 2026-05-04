@@ -1,0 +1,81 @@
+@model IEnumerable<GradeFlow.Models.User>
+@{
+    ViewData["Title"] = "Faculty Management";
+    var loads = ViewBag.Loads as Dictionary<int?, int>;
+}
+
+<div class="card glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h3>Faculty Members</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage faculty profiles and track teaching loads.</p>
+        </div>
+        <button class="btn btn-primary" style="width: auto;" onclick="document.getElementById('addFacultyModal').style.display='flex'">
+            <i class="fas fa-plus"></i> Add Faculty
+        </button>
+    </div>
+
+    <!-- Add Faculty Modal -->
+    <div id="addFacultyModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+        <div class="card glass" style="width: 400px;">
+            <h3>Register New Faculty</h3>
+            <form asp-action="CreateFaculty" method="post" style="margin-top: 20px;">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullName" required placeholder="e.g. Dr. John Smith" />
+                </div>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="e.g. jsmith_prof" />
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required />
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.05);" onclick="document.getElementById('addFacultyModal').style.display='none'">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Teaching Load</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model)
+            {
+                var loadCount = loads != null && loads.ContainsKey(f.Id) ? loads[f.Id] : 0;
+                <tr>
+                    <td>#@f.Id</td>
+                    <td style="font-weight: 600;">@f.FullName</td>
+                    <td>@f.Username</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px;">
+                                <div style="width: @(Math.Min(loadCount * 20, 100))%; height: 100%; background: var(--primary); border-radius: 3px;"></div>
+                            </div>
+                            <span style="font-size: 0.75rem;">@loadCount Sections</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                        <div style="display: flex; gap: 12px;">
+                            <a asp-action="EditUser" asp-route-id="@f.Id" style="color: var(--primary);"><i class="fas fa-edit"></i></a>
+                            <a asp-action="FacultySchedules" asp-route-id="@f.Id" style="color: var(--accent);"><i class="fas fa-calendar-alt"></i></a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

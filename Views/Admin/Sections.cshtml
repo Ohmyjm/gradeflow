@@ -1,0 +1,84 @@
+@model IEnumerable<GradeFlow.Models.Section>
+@{
+    ViewData["Title"] = "Sections Management";
+    var subjects = ViewBag.Subjects as List<GradeFlow.Models.Subject>;
+    var faculty = ViewBag.Faculty as List<GradeFlow.Models.User>;
+}
+
+<div style="display: grid; grid-template-columns: 1fr 350px; gap: 24px;">
+    <div class="card glass">
+        <h3>Class Sections</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">Manage student groups and faculty assignments per subject.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Section Name</th>
+                    <th>Subject</th>
+                    <th>Faculty Assigned</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sec in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary);">@sec.SectionName</td>
+                        <td>
+                            <div style="font-weight: 600;">@sec.Subject?.SubjectCode</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">@sec.Subject?.SubjectName</div>
+                        </td>
+                        <td>
+                            @if (sec.Faculty != null)
+                            {
+                                <div style="font-weight: 600;"><i class="fas fa-chalkboard-teacher"></i> @sec.Faculty.FullName</div>
+                            }
+                            else
+                            {
+                                <span style="color: var(--danger); font-size: 0.875rem;">Not Assigned</span>
+                            }
+                        </td>
+                        <td>
+                            <button class="btn" style="width: auto; color: var(--text-muted); background: none; padding: 0;"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card glass" style="height: fit-content;">
+        <h4>Create New Section</h4>
+        <form asp-action="CreateSection" method="post" style="margin-top: 20px;">
+            <div class="input-group">
+                <label>Section Name</label>
+                <input type="text" name="name" placeholder="e.g. BSIT-3A, CS101-G1" required />
+            </div>
+            <div class="input-group">
+                <label>Select Subject</label>
+                <select name="subjectId" style="width: 100%; background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; outline: none;">
+                    @if (subjects != null)
+                    {
+                        foreach (var sub in subjects)
+                        {
+                            <option value="@sub.Id">@sub.SubjectCode - @sub.SubjectName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Assign Faculty</label>
+                <select name="facultyId" style="width: 100%; background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; outline: none;">
+                    @if (faculty != null)
+                    {
+                        foreach (var f in faculty)
+                        {
+                            <option value="@f.Id">@f.FullName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Section</button>
+        </form>
+    </div>
+</div>

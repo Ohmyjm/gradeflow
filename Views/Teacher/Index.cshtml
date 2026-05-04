@@ -1,0 +1,21 @@
+@model IEnumerable<GradeFlow.Models.Subject>
+@{
+    ViewData["Title"] = "Teacher Dashboard - My Subjects";
+}
+
+<div class="card glass">
+    <h3 style="margin-bottom: 24px;">Handled Subjects</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        @foreach (var subject in Model)
+        {
+            <div class="card" style="background: rgba(255,255,255,0.03); border-color: var(--border); transition: transform 0.2s; cursor: pointer;" onclick="location.href='@Url.Action("Grades", new { subjectId = subject.Id })'">
+                <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem; margin-bottom: 8px;">@subject.SubjectCode</div>
+                <div style="font-weight: 600; margin-bottom: 12px;">@subject.SubjectName</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; color: var(--text-muted);">
+                    <span>Units: @subject.Units</span>
+                    <span style="color: var(--primary);">View Grades <i class="fas fa-chevron-right"></i></span>
+                </div>
+            </div>
+        }
+    </div>
+</div>

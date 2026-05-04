@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "Academic Setup";
+    var schoolYears = ViewBag.SchoolYears as List<GradeFlow.Models.SchoolYear>;
+    var terms = ViewBag.Terms as List<GradeFlow.Models.Term>;
+}
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- School Years Section -->
+    <div class="card glass">
+        <h3>School Years</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">Define and manage academic years.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Year Range</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (schoolYears != null)
+                {
+                    foreach (var sy in schoolYears)
+                    {
+                        <tr>
+                            <td style="font-weight: 800;">@sy.YearRange</td>
+                            <td>
+                                @if (sy.IsActive)
+                                {
+                                    <span class="badge badge-success">Current</span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <form asp-action="CreateSchoolYear" method="post" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <div class="input-group">
+                <label>New Year Range</label>
+                <input type="text" name="range" placeholder="e.g. 2024-2025" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: auto;">Add School Year</button>
+        </form>
+    </div>
+
+    <!-- Terms Section -->
+    <div class="card glass">
+        <h3>Terms / Semesters</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">Manage active semesters or grading terms.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Term Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (terms != null)
+                {
+                    foreach (var term in terms)
+                    {
+                        <tr>
+                            <td style="font-weight: 800;">@term.TermName</td>
+                            <td>
+                                @if (term.IsActive)
+                                {
+                                    <span class="badge badge-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <form asp-action="CreateTerm" method="post" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <div class="input-group">
+                <label>New Term Name</label>
+                <input type="text" name="name" placeholder="e.g. Summer Term" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: auto;">Add Term</button>
+        </form>
+    </div>
+</div>

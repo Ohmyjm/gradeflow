@@ -1,0 +1,69 @@
+@{
+    var student = ViewBag.Student as GradeFlow.Models.User;
+    var allSubjects = ViewBag.AllSubjects as List<GradeFlow.Models.Subject>;
+    var enrollments = ViewBag.Enrollments as List<GradeFlow.Models.Enrollment>;
+    var grades = ViewBag.Grades as List<GradeFlow.Models.Grade>;
+    ViewData["Title"] = $"View Grades: {student?.FullName}";
+}
+
+<div class="card glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h3 style="margin-bottom: 4px;">Academic Record for @student?.FullName</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Viewing grades for all subjects. Admins can no longer modify grades.</p>
+        </div>
+        <a asp-action="Students" class="btn" style="width: auto; background: rgba(255,255,255,0.05); text-decoration: none;"><i class="fas fa-arrow-left"></i> Back to List</a>
+    </div>
+
+    @if (allSubjects == null || !allSubjects.Any())
+    {
+        <div style="text-align: center; padding: 40px; border: 1px dashed var(--border); border-radius: 12px;">
+            <p style="color: var(--text-muted);">No subjects found.</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Prelim</th>
+                    <th>Midterm</th>
+                    <th>Final</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var subject in allSubjects)
+                {
+                    var enrollment = enrollments?.FirstOrDefault(e => e.SubjectId == subject.Id);
+                    var grade = enrollment != null ? grades?.FirstOrDefault(g => g.EnrollmentId == enrollment.Id) : null;
+                    
+                    <tr>
+                        <td>
+                            <div style="font-weight: 800;">@subject.SubjectCode</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">@subject.SubjectName</div>
+                        </td>
+                        <td>@(grade?.Prelim.ToString("0.00") ?? "0.00")</td>
+                        <td>@(grade?.Midterm.ToString("0.00") ?? "0.00")</td>
+                        <td>@(grade?.Final.ToString("0.00") ?? "0.00")</td>
+                        <td style="font-weight: 800; color: var(--accent);">
+                            @(grade?.TotalGrade.ToString("0.00") ?? "0.00")
+                        </td>
+                        <td>
+                            @if (enrollment != null)
+                            {
+                                <span class="badge @(grade?.Remarks == "Passed" ? "badge-success" : "badge-danger")">@grade?.Remarks</span>
+                            }
+                            else
+                            {
+                                <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">Not Enrolled</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

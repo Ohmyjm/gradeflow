@@ -1,0 +1,66 @@
+@model IEnumerable<GradeFlow.Models.AcademicProgram>
+@{
+    ViewData["Title"] = "Academic Programs";
+    var departments = ViewBag.Departments as List<GradeFlow.Models.Department>;
+}
+
+<div style="display: grid; grid-template-columns: 1fr 350px; gap: 24px;">
+    <div class="card glass">
+        <h3>Programs</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">List of all academic programs offered.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Program Name</th>
+                    <th>Department</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var prog in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 800; color: var(--accent);">@prog.ProgramCode</td>
+                        <td>@prog.ProgramName</td>
+                        <td>@(prog.Department?.Name ?? "N/A")</td>
+                        <td>
+                            <form asp-action="DeleteProgram" method="post" onsubmit="return confirm('Delete this program?');">
+                                <input type="hidden" name="id" value="@prog.Id" />
+                                <button type="submit" class="btn" style="width: auto; color: var(--danger); background: none; padding: 0;"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card glass" style="height: fit-content;">
+        <h4>Add New Program</h4>
+        <form asp-action="CreateProgram" method="post" style="margin-top: 20px;">
+            <div class="input-group">
+                <label>Program Code</label>
+                <input type="text" name="code" placeholder="e.g. BSIT, BSCS" required />
+            </div>
+            <div class="input-group">
+                <label>Program Name</label>
+                <input type="text" name="name" placeholder="e.g. Bachelor of Science in IT" required />
+            </div>
+            <div class="input-group">
+                <label>Department</label>
+                <select name="departmentId" style="width: 100%; background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; outline: none;">
+                    @if (departments != null)
+                    {
+                        foreach (var dept in departments)
+                        {
+                            <option value="@dept.Id">@dept.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Program</button>
+        </form>
+    </div>
+</div>

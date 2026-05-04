@@ -1,0 +1,100 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - GradeFlow</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-hero">
+            <div class="auth-hero-content">
+                <h1>GradeFlow Portal</h1>
+                <p>Select your portal and enter your credentials to continue.</p>
+                
+                <div class="portal-selection">
+                    <div class="card glass portal-card role-student active" onclick="selectRole('Student', '🎓')">
+                        <span class="portal-icon">🎓</span>
+                        <div class="portal-title">Student</div>
+                        <p class="portal-desc">Access your grades and course materials.</p>
+                    </div>
+                    <div class="card glass portal-card role-teacher" onclick="selectRole('Teacher', '👨‍🏫')">
+                        <span class="portal-icon">👨‍🏫</span>
+                        <div class="portal-title">Faculty</div>
+                        <p class="portal-desc">Manage your classes and compute grades.</p>
+                    </div>
+                    <div class="card glass portal-card role-admin" onclick="selectRole('Admin', '⚙️')">
+                        <span class="portal-icon">⚙️</span>
+                        <div class="portal-title">Admin</div>
+                        <p class="portal-desc">System configuration and user management.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="auth-form-side">
+            <div class="auth-card glass">
+                <h2 id="login-title" style="margin-bottom: 8px;">Student Login</h2>
+                <p id="login-desc" style="color: var(--text-muted); margin-bottom: 32px;">Please enter your student credentials.</p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div style="color: var(--danger); margin-bottom: 20px; font-size: 0.875rem;">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <form asp-action="Login" method="post">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" name="username" required placeholder="Enter username" autocomplete="off" />
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" name="password" required placeholder="••••••••" />
+                    </div>
+                    <button type="submit" id="login-btn" class="btn btn-primary">Login to Student Portal</button>
+                </form>
+                
+                <div style="margin-top: 24px; text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+                    Don't have an account? <a asp-action="Register" id="register-link" style="color: var(--primary); text-decoration: none; font-weight: 600;">Register as Student</a>
+                </div>
+
+                <div style="margin-top: 24px; text-align: center; font-size: 0.75rem; color: var(--text-muted); opacity: 0.6;">
+                    Default Admin: admin / admin123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(role, icon) {
+            // Update active state
+            document.querySelectorAll('.portal-card').forEach(card => card.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Update form text
+            document.getElementById('login-title').innerText = role + ' Login';
+            document.getElementById('login-desc').innerText = 'Please enter your ' + role.toLowerCase() + ' credentials.';
+            document.getElementById('login-btn').innerText = 'Login to ' + role + ' Portal';
+            document.getElementById('register-link').innerText = 'Register as ' + role;
+
+            // Update button color based on role
+            const btn = document.getElementById('login-btn');
+            const link = document.getElementById('register-link');
+            let color = '#6366f1'; // Default
+            if (role === 'Student') color = '#3b82f6';
+            if (role === 'Teacher') color = '#10b981';
+            if (role === 'Admin') color = '#8b5cf6';
+            
+            btn.style.background = color;
+            link.style.color = color;
+        }
+    </script>
+</body>
+</html>

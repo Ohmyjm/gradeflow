@@ -1,0 +1,71 @@
+@model IEnumerable<GradeFlow.Models.Subject>
+@{
+    ViewData["Title"] = "Subject Management";
+    var programs = ViewBag.Programs as List<GradeFlow.Models.AcademicProgram>;
+}
+
+<div style="display: grid; grid-template-columns: 350px 1fr; gap: 24px;">
+    <div class="card glass">
+        <h3 style="margin-bottom: 24px;">Add New Subject</h3>
+        <form asp-action="CreateSubject" method="post">
+            <div class="input-group">
+                <label>Subject Code</label>
+                <input type="text" name="code" required placeholder="e.g. CS101" />
+            </div>
+            <div class="input-group">
+                <label>Subject Name</label>
+                <input type="text" name="name" required placeholder="e.g. Introduction to Programming" />
+            </div>
+            <div class="input-group">
+                <label>Units</label>
+                <input type="number" name="units" required value="3" />
+            </div>
+            <div class="input-group">
+                <label>Program (Optional)</label>
+                <select name="programId" style="width: 100%; background: var(--surface); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; outline: none;">
+                    <option value="">None</option>
+                    @if (programs != null)
+                    {
+                        foreach (var prog in programs)
+                        {
+                            <option value="@prog.Id">@prog.ProgramName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 12px;">Create Subject</button>
+        </form>
+    </div>
+
+    <div class="card glass">
+        <h3 style="margin-bottom: 24px;">Academic Subjects</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Subject Name</th>
+                    <th>Program</th>
+                    <th>Units</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var subject in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary);">@subject.SubjectCode</td>
+                        <td>@subject.SubjectName</td>
+                        <td><span style="font-size: 0.75rem; color: var(--text-muted);">@(subject.Program?.ProgramCode ?? "N/A")</span></td>
+                        <td>@subject.Units</td>
+                        <td style="display: flex; gap: 8px;">
+                            <a asp-action="EditSubject" asp-route-id="@subject.Id" class="btn" style="width: auto; padding: 6px 12px; font-size: 0.75rem; background: rgba(99, 102, 241, 0.1); color: var(--primary); text-decoration: none;">Edit</a>
+                            <form asp-action="DeleteSubject" asp-route-id="@subject.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this subject?');">
+                                <button type="submit" class="btn" style="width: auto; padding: 6px 12px; font-size: 0.75rem; background: rgba(239, 68, 68, 0.1); color: var(--danger);">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

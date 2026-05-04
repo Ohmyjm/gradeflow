@@ -1,0 +1,105 @@
+@model IEnumerable<GradeFlow.Models.Enrollment>
+@{
+    ViewData["Title"] = "Student Portal - My Academic Record";
+    var grades = ViewBag.Grades as List<GradeFlow.Models.Grade>;
+    var fullName = User.FindFirst("FullName")?.Value;
+}
+
+<div class="no-print" style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
+    <button onclick="window.print()" class="btn btn-primary" style="width: auto;">
+        <i class="fas fa-print"></i> Print Report Card
+    </button>
+</div>
+
+<div class="print-header">
+    <h1>GradeFlow Academic System</h1>
+    <p>Official Student Report Card</p>
+    <div style="margin-top: 20px; display: flex; justify-content: space-between; text-align: left; border-bottom: 2px solid black; padding-bottom: 10px;">
+        <div>
+            <strong>Student Name:</strong> @fullName<br />
+            <strong>Date Generated:</strong> @DateTime.Now.ToString("MMMM dd, yyyy")
+        </div>
+        <div>
+            <strong>Academic Year:</strong> 2023-2024<br />
+            <strong>Status:</strong> Enrolled
+        </div>
+    </div>
+</div>
+
+<div class="card glass">
+    <h3 class="no-print" style="margin-bottom: 24px;">Enrolled Subjects & Grades</h3>
+    
+    @if (!Model.Any())
+    {
+        <div style="text-align: center; padding: 40px;">
+            <i class="fas fa-book-open" style="font-size: 3rem; color: var(--border); margin-bottom: 16px;"></i>
+            <p style="color: var(--text-muted);">You are not enrolled in any subjects yet.</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Units</th>
+                    <th>Prelim</th>
+                    <th>Midterm</th>
+                    <th>Final</th>
+                    <th>Total Grade</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enrollment in Model)
+                {
+                    var grade = grades?.FirstOrDefault(g => g.EnrollmentId == enrollment.Id) ?? new GradeFlow.Models.Grade();
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary);">@enrollment.Subject?.SubjectCode</td>
+                        <td style="font-weight: 600;">@enrollment.Subject?.SubjectName</td>
+                        <td>@enrollment.Subject?.Units</td>
+                        <td>@grade.Prelim.ToString("0.00")</td>
+                        <td>@grade.Midterm.ToString("0.00")</td>
+                        <td>@grade.Final.ToString("0.00")</td>
+                        <td style="font-weight: 800; font-size: 1.1rem; color: var(--accent);">@grade.TotalGrade.ToString("0.00")</td>
+                        <td>
+                            <span class="badge @(grade.Remarks == "Passed" ? "badge-success" : "badge-danger")">@grade.Remarks</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<div class="no-print" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+    <div class="card glass">
+        <h4 style="margin-bottom: 12px;">GPA Overview</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Your current weighted average across all subjects.</p>
+        @{
+            var graded = grades?.Where(g => g.Prelim > 0 || g.Midterm > 0 || g.Final > 0).ToList();
+            var gpa = graded != null && graded.Any() ? graded.Average(g => g.TotalGrade) : 0;
+        }
+        <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-top: 16px;">@gpa.ToString("0.00")</div>
+    </div>
+    
+    <div class="card glass">
+        <h4 style="margin-bottom: 12px;">Academic Standing</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Status based on your latest performance.</p>
+        <div style="margin-top: 16px;">
+            <span class="badge badge-success" style="font-size: 1rem; padding: 8px 16px;">Good Standing</span>
+        </div>
+    </div>
+</div>
+
+<div class="print-header" style="margin-top: 50px; text-align: left;">
+    <div style="display: flex; justify-content: space-between;">
+        <div style="border-top: 1px solid black; width: 200px; text-align: center; padding-top: 5px;">
+            Registrar Signature
+        </div>
+        <div style="border-top: 1px solid black; width: 200px; text-align: center; padding-top: 5px;">
+            School Seal
+        </div>
+    </div>
+</div>

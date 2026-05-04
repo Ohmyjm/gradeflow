@@ -1,0 +1,57 @@
+@model IEnumerable<GradeFlow.Models.Department>
+@{
+    ViewData["Title"] = "College Departments";
+}
+
+<div style="display: grid; grid-template-columns: 1fr 350px; gap: 24px;">
+    <div class="card glass">
+        <h3>Departments</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">Manage organizational units within the college.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Department Name</th>
+                    <th>Dean/Head</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dept in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary);">@dept.Code</td>
+                        <td>@dept.Name</td>
+                        <td>@dept.Dean</td>
+                        <td>
+                            <form asp-action="DeleteDepartment" method="post" onsubmit="return confirm('Delete this department?');">
+                                <input type="hidden" name="id" value="@dept.Id" />
+                                <button type="submit" class="btn" style="width: auto; color: var(--danger); background: none; padding: 0;"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card glass" style="height: fit-content;">
+        <h4>Add New Department</h4>
+        <form asp-action="CreateDepartment" method="post" style="margin-top: 20px;">
+            <div class="input-group">
+                <label>Department Code</label>
+                <input type="text" name="code" placeholder="e.g. CAS, CBA" required />
+            </div>
+            <div class="input-group">
+                <label>Department Name</label>
+                <input type="text" name="name" placeholder="e.g. College of Arts and Sciences" required />
+            </div>
+            <div class="input-group">
+                <label>Dean / Department Head</label>
+                <input type="text" name="dean" placeholder="Full Name" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Create Department</button>
+        </form>
+    </div>
+</div>

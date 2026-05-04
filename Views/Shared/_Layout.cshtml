@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GradeFlow</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-graduation-cap"></i>
+                GradeFlow
+            </div>
+            
+            <nav>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+
+                    <div class="nav-category">People</div>
+                    <a asp-controller="Admin" asp-action="Faculty" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Faculty" ? "active" : "")">
+                        <i class="fas fa-chalkboard-teacher"></i> Faculty
+                    </a>
+                    <a asp-controller="Admin" asp-action="Students" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Students" ? "active" : "")">
+                        <i class="fas fa-user-graduate"></i> Students
+                    </a>
+
+                    <div class="nav-category">Course Management</div>
+                    <a asp-controller="Admin" asp-action="CourseOfferings" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "CourseOfferings" ? "active" : "")">
+                        <i class="fas fa-graduation-cap"></i> Course Offerings
+                    </a>
+                    <a asp-controller="Admin" asp-action="Sections" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Sections" ? "active" : "")">
+                        <i class="fas fa-layer-group"></i> Sections
+                    </a>
+                    <a asp-controller="Admin" asp-action="Schedules" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Schedules" ? "active" : "")">
+                        <i class="fas fa-calendar-alt"></i> Schedules
+                    </a>
+                    <a asp-controller="Admin" asp-action="Departments" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Departments" ? "active" : "")">
+                        <i class="fas fa-building"></i> College Departments
+                    </a>
+                    <a asp-controller="Admin" asp-action="Programs" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Programs" ? "active" : "")">
+                        <i class="fas fa-scroll"></i> Programs
+                    </a>
+                    <a asp-controller="Admin" asp-action="Subjects" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Subjects" ? "active" : "")">
+                        <i class="fas fa-book"></i> Subjects
+                    </a>
+
+                    <div class="nav-category">Academic Setup</div>
+                    <a asp-controller="Admin" asp-action="AcademicSetup" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "AcademicSetup" ? "active" : "")">
+                        <i class="fas fa-calendar-check"></i> School Years / Terms
+                    </a>
+
+                    <div class="nav-category">System</div>
+                    <a asp-controller="Admin" asp-action="Users" class="nav-link"><i class="fas fa-users-cog"></i> System Users</a>
+                    <a asp-controller="Admin" asp-action="ActivityLogs" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "ActivityLogs" ? "active" : "")">
+                        <i class="fas fa-history"></i> Activity Logs
+                    </a>
+                    <a asp-controller="Admin" asp-action="Backups" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Backups" ? "active" : "")">
+                        <i class="fas fa-database"></i> Backups
+                    </a>
+                    <a asp-controller="Admin" asp-action="SystemSettings" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "SystemSettings" ? "active" : "")">
+                        <i class="fas fa-cog"></i> System Settings
+                    </a>
+                }
+                
+                @if (User.IsInRole("Teacher"))
+                {
+                    <div class="nav-category">Teacher Portal</div>
+                    <a asp-controller="Teacher" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Teacher" ? "active" : "")">
+                        <i class="fas fa-chalkboard-teacher"></i> My Classes
+                    </a>
+                }
+                
+                @if (User.IsInRole("Student"))
+                {
+                    <div class="nav-category">Student Portal</div>
+                    <a asp-controller="Student" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Student" ? "active" : "")">
+                        <i class="fas fa-user-graduate"></i> My Grades
+                    </a>
+                }
+
+                <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px;">
+                    <div class="nav-category" style="margin-top: 0;">Session</div>
+                    <div style="padding-left: 16px; margin-bottom: 20px;">
+                        <div style="font-weight: 600; font-size: 0.9rem;">@User.FindFirst("FullName")?.Value</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</div>
+                    </div>
+                    <a asp-controller="Account" asp-action="Logout" class="nav-link" style="color: var(--danger);">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.5rem; font-weight: 800;">@ViewData["Title"]</h1>
+                <div style="color: var(--text-muted); font-size: 0.875rem;">
+                    @DateTime.Now.ToString("MMMM dd, yyyy")
+                </div>
+            </header>
+            
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

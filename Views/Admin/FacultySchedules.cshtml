@@ -1,0 +1,50 @@
+@model IEnumerable<GradeFlow.Models.Section>
+@{
+    ViewData["Title"] = "Faculty Schedule - " + ViewBag.FacultyName;
+}
+
+<div class="card glass">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h3>Schedule for @ViewBag.FacultyName</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">List of all sections and subjects assigned to this faculty member.</p>
+        </div>
+        <a asp-action="Faculty" class="btn" style="width: auto; background: rgba(255,255,255,0.05);">Back to Faculty List</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div style="text-align: center; padding: 40px; border: 1px dashed var(--border); border-radius: 12px;">
+            <i class="fas fa-calendar-times" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 20px;"></i>
+            <p>No sections currently assigned to this faculty.</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Section</th>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Schedule Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sec in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary);">@sec.SectionName</td>
+                        <td style="font-weight: 600;">@sec.Subject?.SubjectCode</td>
+                        <td>@sec.Subject?.SubjectName</td>
+                        <td>
+                            <span style="font-size: 0.875rem; color: var(--text-muted);">
+                                <i class="fas fa-clock"></i> TBD (To be set in Schedules module)
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
